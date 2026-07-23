@@ -1,0 +1,2155 @@
+<!doctype html>
+<html lang="en" data-visualize-standalone>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Evaluacion Interactiva</title>
+<style>:root {
+  color-scheme: light dark;
+  background-color: transparent !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: var(
+    --main-surface-primary,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --foreground: light-dark(rgb(26 28 31), rgb(255 255 255));
+  --card: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --card-foreground: var(--foreground);
+  --popover: light-dark(rgb(255 255 255), rgb(45 45 45));
+  --popover-foreground: var(--foreground);
+  --primary: light-dark(rgb(51 156 255), rgb(131 195 255));
+  --primary-foreground: light-dark(rgb(255 255 255), rgb(13 13 13));
+  --secondary: light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%));
+  --secondary-foreground: var(--foreground);
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: light-dark(
+    rgb(26 28 31 / 49.4%),
+    rgb(255 255 255 / 49.8%)
+  );
+  --accent: light-dark(rgb(229 242 255), rgb(13 39 63));
+  --accent-foreground: var(--primary);
+  --destructive: light-dark(rgb(226 85 7), rgb(255 133 73));
+  --border: light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%));
+  --input: light-dark(
+    rgb(26 28 31 / 11.8%),
+    color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+  );
+  --ring: light-dark(rgb(51 156 255), rgb(131 195 255 / 76%));
+  --font-size-base: 14px;
+  --red: light-dark(rgb(186 38 35), rgb(250 66 62));
+  --green: light-dark(rgb(0 162 64), rgb(64 201 119));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans: -apple-system, system-ui, "Segoe UI", sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 430;
+  --font-weight-medium: 500;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --radius: 10px;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath d='M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z'/%3E%3C/svg%3E");
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+  --color-background-primary: var(--background);
+  --color-text-primary: var(--foreground);
+  --color-border-secondary: var(--border);
+}
+
+:root[data-visualize-standalone] {
+  background-color: var(--background) !important;
+}
+
+/* Generic mobile code-block hosts provide light/dark mode but no series palette.
+   AppBlock hosts set all six variables themselves. */
+:root:not([data-app-block-surface]) {
+  --viz-series-1: var(--primary);
+  --viz-series-2: light-dark(#f3883b, #f59a56);
+  --viz-series-3: light-dark(#5dc977, #74d58b);
+  --viz-series-4: light-dark(#eb77b1, #f08fc0);
+  --viz-series-5: light-dark(#9b79ec, #aa91ef);
+  --viz-series-6: light-dark(#3ab9b1, #5acbc2);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html > body {
+  margin: 0;
+  padding: 5px;
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-normal);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+}
+
+:root:not([data-app-block-surface]) > body {
+  padding: 12px;
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: pointer;
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+}
+
+b,
+strong,
+th {
+  font-weight: var(--font-weight-medium);
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+}
+
+.table :is(th, td) {
+  padding-block: 10px;
+  padding-inline: 0 24px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table-responsive > .table :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table :is(caption, thead th) {
+  font-weight: 600;
+}
+
+.table thead th {
+  padding-block: 8px;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.table.table-sm :is(th, td) {
+  padding-block: 6px;
+}
+
+.table.table-sm :is(th, td):not(:last-child) {
+  padding-inline-end: 16px;
+}
+
+.table :is(.text-end, [align="right"]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(.text-center, [align="center"]) {
+  text-align: center;
+}
+
+.table .text-nowrap {
+  white-space: nowrap;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+#widget > :not(.card) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--popover-foreground);
+  background: var(--popover);
+  box-shadow: none;
+  font-size: var(--font-size-tooltip);
+  line-height: var(--line-height-tooltip);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The bundled tooltip runtime owns [data-tooltip]. AppBlock's CSS-only
+   pseudo-tooltip can widen dense grids even while hidden. */
+main [data-tooltip]::after {
+  content: none;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.viz-badge {
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  color: var(--accent-foreground);
+  background: var(--accent);
+  font-weight: var(--font-weight-medium);
+}
+
+small,
+.text-small,
+.viz-badge {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls > .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls > .form-label > :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+.btn {
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn-primary {
+  border-color: transparent;
+  color: var(--interactive-label-primary-default, var(--primary-foreground));
+  background: var(--interactive-bg-primary-default, var(--foreground));
+  background-clip: padding-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(
+    in srgb,
+    var(--interactive-label-primary-default, var(--primary-foreground)) 50%,
+    transparent
+  );
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: padding-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  color: var(--foreground);
+  background: var(--secondary);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type="file"] {
+  padding: 0;
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control[type="file"]::file-selector-button {
+  min-height: 26px;
+  margin-right: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+}
+
+.form-control[type="file"]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type="color"] {
+  width: 40px;
+  height: 28px;
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type="color"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 72px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 32px 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%),
+    linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 10px) 50%;
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-select:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-check {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type="checkbox"] {
+  border-color: var(--input);
+  border-radius: var(--radius-sm);
+  background-color: var(--secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch) .form-check-input[type="checkbox"]:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type="checkbox"]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: "";
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+}
+
+.form-check-input[type="radio"] {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+}
+
+.form-check-input[type="radio"]:checked {
+  border: 2px solid var(--primary);
+  background:
+    radial-gradient(circle, var(--primary-foreground) 0 2.5px, transparent 3px),
+    var(--primary);
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+  box-shadow: var(--shadow-sm);
+  content: "";
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--primary);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  border: 0;
+  accent-color: var(--primary);
+  background: linear-gradient(
+      color-mix(in srgb, var(--foreground) 7%, transparent),
+      color-mix(in srgb, var(--foreground) 7%, transparent)
+    )
+    center / 100% 2px no-repeat;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-webkit-slider-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    .is-selected
+  ) {
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.btn.viz-tile:is([aria-pressed="true"], [aria-selected="true"], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget > svg {
+  width: 100%;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+</style>
+</head>
+<body>
+<section id="eval-mission" aria-labelledby="ev-current-title">
+  <style>
+    #eval-mission {
+      --ev-gap: 1rem;
+      color: var(--foreground);
+      background: transparent;
+      width: 100%;
+    }
+
+    #eval-mission * {
+      box-sizing: border-box;
+    }
+
+    #eval-mission .ev-shell {
+      display: grid;
+      gap: calc(var(--ev-gap) * 1.25);
+      width: 100%;
+    }
+
+    #eval-mission .ev-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--ev-gap);
+      align-items: end;
+    }
+
+    #eval-mission .ev-kicker {
+      color: var(--muted-foreground);
+      font-weight: 500;
+      margin: 0 0 .35rem;
+    }
+
+    #eval-mission .ev-header h2,
+    #eval-mission .ev-stage h3,
+    #eval-mission .ev-stage p {
+      margin-top: 0;
+    }
+
+    #eval-mission .ev-header h2 {
+      margin-bottom: .35rem;
+    }
+
+    #eval-mission .ev-header-copy {
+      color: var(--muted-foreground);
+      margin: 0;
+      max-width: 62ch;
+    }
+
+    #eval-mission .ev-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(7rem, 1fr));
+      gap: .75rem;
+    }
+
+    #eval-mission .ev-stat-label {
+      color: var(--muted-foreground);
+      margin: 0;
+    }
+
+    #eval-mission .ev-stat-value {
+      font-weight: 500;
+      margin: .15rem 0 0;
+    }
+
+    #eval-mission .ev-progress-wrap {
+      display: grid;
+      gap: .45rem;
+    }
+
+    #eval-mission .ev-progress-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--muted-foreground);
+    }
+
+    #eval-mission .ev-progress {
+      height: .65rem;
+      overflow: hidden;
+      background: var(--muted);
+      border-radius: 999px;
+    }
+
+    #eval-mission .ev-progress-fill {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: var(--viz-series-1);
+      border-radius: inherit;
+      transition: width .28s ease;
+    }
+
+    #eval-mission .ev-mission-nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: .5rem;
+    }
+
+    #eval-mission .ev-mission-nav .btn {
+      min-width: 0;
+    }
+
+    #eval-mission .ev-stage-wrap {
+      display: grid;
+      gap: var(--ev-gap);
+    }
+
+    #eval-mission .ev-stage {
+      min-height: 23rem;
+    }
+
+    #eval-mission .ev-stage-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+
+    #eval-mission .ev-stage-head p {
+      color: var(--muted-foreground);
+      margin-bottom: 0;
+    }
+
+    #eval-mission .ev-counter {
+      white-space: nowrap;
+    }
+
+    #eval-mission .ev-prompt {
+      font-weight: 500;
+      margin: 1.2rem 0 .9rem;
+    }
+
+    #eval-mission .ev-scenario {
+      border-left: 3px solid var(--viz-series-1);
+      margin: 1rem 0;
+      padding: .25rem 0 .25rem 1rem;
+    }
+
+    #eval-mission .ev-scenario p {
+      margin-bottom: 0;
+    }
+
+    #eval-mission .ev-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .65rem;
+      margin-top: 1rem;
+    }
+
+    #eval-mission .ev-options .btn {
+      justify-content: flex-start;
+      text-align: left;
+      white-space: normal;
+    }
+
+    #eval-mission .ev-feedback {
+      min-height: 3.2rem;
+      margin-top: 1rem;
+      padding-left: 1rem;
+      border-left: 3px solid var(--border);
+      color: var(--muted-foreground);
+    }
+
+    #eval-mission .ev-feedback[data-kind="correct"] {
+      border-left-color: var(--green);
+      color: var(--foreground);
+    }
+
+    #eval-mission .ev-feedback[data-kind="review"] {
+      border-left-color: var(--red);
+      color: var(--foreground);
+    }
+
+    #eval-mission .ev-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: .65rem;
+      margin-top: 1.2rem;
+    }
+
+    #eval-mission .ev-mission-summary {
+      display: grid;
+      align-content: center;
+      min-height: 18rem;
+      text-align: center;
+    }
+
+    #eval-mission .ev-mission-summary .ev-big-score {
+      color: var(--foreground);
+      font-weight: 500;
+      margin: .35rem 0;
+    }
+
+    #eval-mission .ev-mission-summary p {
+      color: var(--muted-foreground);
+      margin-left: auto;
+      margin-right: auto;
+      max-width: 56ch;
+    }
+
+    #eval-mission .ev-order-list {
+      list-style: none;
+      margin: 1rem 0 0;
+      padding: 0;
+    }
+
+    #eval-mission .ev-order-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: .8rem;
+      align-items: center;
+      padding: .8rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    #eval-mission .ev-order-row:last-child {
+      border-bottom: 0;
+    }
+
+    #eval-mission .ev-order-index {
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 999px;
+      color: var(--primary-foreground);
+      background: var(--primary);
+      font-weight: 500;
+    }
+
+    #eval-mission .ev-order-controls {
+      display: flex;
+      gap: .4rem;
+    }
+
+    #eval-mission .ev-report {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    #eval-mission .ev-report-hero {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    #eval-mission .ev-score-ring {
+      --ev-score: 0;
+      display: grid;
+      place-items: center;
+      width: 8.5rem;
+      height: 8.5rem;
+      border-radius: 50%;
+      background: conic-gradient(
+        var(--viz-series-1) calc(var(--ev-score) * 1%),
+        var(--muted) 0
+      );
+    }
+
+    #eval-mission .ev-score-ring-inner {
+      display: grid;
+      place-items: center;
+      width: 6.6rem;
+      height: 6.6rem;
+      border-radius: 50%;
+      color: var(--foreground);
+      background: var(--card);
+      text-align: center;
+      font-weight: 500;
+    }
+
+    #eval-mission .ev-report h3 {
+      margin-bottom: .4rem;
+    }
+
+    #eval-mission .ev-report-copy {
+      color: var(--muted-foreground);
+      margin-bottom: 0;
+    }
+
+    #eval-mission .ev-breakdown {
+      display: grid;
+      gap: .85rem;
+    }
+
+    #eval-mission .ev-breakdown-row {
+      display: grid;
+      grid-template-columns: minmax(8rem, .55fr) minmax(0, 1fr) auto;
+      gap: .75rem;
+      align-items: center;
+    }
+
+    #eval-mission .ev-mini-track {
+      height: .5rem;
+      overflow: hidden;
+      background: var(--muted);
+      border-radius: 999px;
+    }
+
+    #eval-mission .ev-mini-fill {
+      display: block;
+      height: 100%;
+      background: var(--viz-series-2);
+      border-radius: inherit;
+    }
+
+    #eval-mission .ev-recommendations {
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+
+    #eval-mission .ev-recommendations li + li {
+      margin-top: .45rem;
+    }
+
+    #eval-mission .ev-reflection {
+      display: grid;
+      grid-template-columns: minmax(0, .4fr) minmax(0, .6fr);
+      gap: 1rem;
+      align-items: end;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    #eval-mission .ev-hidden {
+      display: none !important;
+    }
+
+    #eval-mission .ev-print-note {
+      color: var(--muted-foreground);
+      margin: 0;
+    }
+
+    @media (max-width: 680px) {
+      #eval-mission .ev-header,
+      #eval-mission .ev-report-hero,
+      #eval-mission .ev-reflection {
+        grid-template-columns: 1fr;
+      }
+
+      #eval-mission .ev-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      #eval-mission .ev-mission-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      #eval-mission .ev-mission-nav .btn:last-child {
+        grid-column: 1 / -1;
+      }
+
+      #eval-mission .ev-stage-head {
+        grid-template-columns: 1fr;
+      }
+
+      #eval-mission .ev-options {
+        grid-template-columns: 1fr;
+      }
+
+      #eval-mission .ev-breakdown-row {
+        grid-template-columns: 1fr auto;
+      }
+
+      #eval-mission .ev-mini-track {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+
+      #eval-mission .ev-order-row {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+
+      #eval-mission .ev-order-controls {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+      }
+    }
+
+    @media print {
+      #eval-mission .ev-header,
+      #eval-mission .ev-progress-wrap,
+      #eval-mission .ev-mission-nav,
+      #eval-mission .ev-actions,
+      #eval-mission .ev-reflection,
+      #eval-mission .ev-print-note {
+        display: none !important;
+      }
+
+      #eval-mission .ev-stage {
+        min-height: 0;
+      }
+
+      #eval-mission .ev-score-ring {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #eval-mission .ev-progress-fill {
+        transition: none;
+      }
+    }
+  </style>
+
+  <div class="ev-shell">
+    <header class="ev-header">
+      <div>
+        <p class="ev-kicker">Evaluación interactiva · 100 puntos</p>
+        <h2>Misión pedagógica</h2>
+        <p class="ev-header-copy">Supera cinco retos sobre evaluación diagnóstica, por procesos, por productos y final. Cada respuesta incluye retroalimentación.</p>
+      </div>
+      <div class="ev-stats" aria-label="Estado de la evaluación">
+        <div class="card viz-stat">
+          <p class="ev-stat-label">Puntaje</p>
+          <p class="ev-stat-value"><span id="ev-score">0</span>/100</p>
+        </div>
+        <div class="card viz-stat">
+          <p class="ev-stat-label">Respondido</p>
+          <p class="ev-stat-value"><span id="ev-answered">0</span>/21</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="ev-progress-wrap">
+      <div class="ev-progress-labels">
+        <span id="ev-progress-text">Misión 1 de 5</span>
+        <span id="ev-progress-percent">0%</span>
+      </div>
+      <div class="ev-progress" role="progressbar" aria-label="Progreso total" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="ev-progress-fill" id="ev-progress-fill"></span>
+      </div>
+    </div>
+
+    <nav class="ev-mission-nav" aria-label="Misiones de la evaluación">
+      <button class="btn btn-primary" type="button" data-mission="0" aria-pressed="true">1 · Conceptos</button>
+      <button class="btn" type="button" data-mission="1" aria-pressed="false" disabled>2 · Clasifica</button>
+      <button class="btn" type="button" data-mission="2" aria-pressed="false" disabled>3 · Instrumentos</button>
+      <button class="btn" type="button" data-mission="3" aria-pressed="false" disabled>4 · Ordena</button>
+      <button class="btn" type="button" data-mission="4" aria-pressed="false" disabled>5 · Decide</button>
+    </nav>
+
+    <div class="ev-stage-wrap">
+      <article class="card ev-stage" id="ev-stage" aria-live="polite"></article>
+      <p class="ev-print-note">No hay límite de tiempo. Lee cada situación con calma y responde según la decisión pedagógica más adecuada.</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var root = document.getElementById("eval-mission");
+      if (!root) return;
+
+      var stage = root.querySelector("#ev-stage");
+      var scoreNode = root.querySelector("#ev-score");
+      var answeredNode = root.querySelector("#ev-answered");
+      var progressText = root.querySelector("#ev-progress-text");
+      var progressPercent = root.querySelector("#ev-progress-percent");
+      var progressBar = root.querySelector(".ev-progress");
+      var progressFill = root.querySelector("#ev-progress-fill");
+      var missionButtons = Array.prototype.slice.call(root.querySelectorAll("[data-mission]"));
+
+      var totalItems = 21;
+      var state = createInitialState();
+
+      var missions = [
+        {
+          short: "Conceptos",
+          title: "Activa los conceptos",
+          intro: "Selecciona la afirmación que explica mejor cada tipo de evaluación.",
+          max: 20,
+          category: "conceptos",
+          points: 5,
+          questions: [
+            {
+              prompt: "¿Cuál es el propósito principal de la evaluación diagnóstica?",
+              options: [
+                "Determinar una calificación definitiva.",
+                "Conocer saberes previos, fortalezas y necesidades.",
+                "Valorar exclusivamente un producto terminado.",
+                "Comparar públicamente a los estudiantes."
+              ],
+              correct: 1,
+              feedback: "La evaluación diagnóstica identifica el punto de partida y permite ajustar la planificación."
+            },
+            {
+              prompt: "¿Qué caracteriza a la evaluación por procesos?",
+              options: [
+                "Se limita al último día de clases.",
+                "Observa avances y ofrece retroalimentación durante el aprendizaje.",
+                "Solo utiliza exámenes de opción múltiple.",
+                "Califica la presentación estética de un producto."
+              ],
+              correct: 1,
+              feedback: "Su valor está en acompañar el aprendizaje, detectar dificultades y orientar mejoras oportunas."
+            },
+            {
+              prompt: "¿Cuál diferencia es correcta?",
+              options: [
+                "La evaluación por productos y la final siempre son idénticas.",
+                "Un producto nunca puede evaluarse durante el proceso.",
+                "La evaluación por productos valora una evidencia concreta; la final determina el logro al cierre.",
+                "La evaluación final no puede utilizar proyectos."
+              ],
+              correct: 2,
+              feedback: "Un producto puede revisarse en distintos momentos; la evaluación final integra evidencias para valorar objetivos alcanzados."
+            },
+            {
+              prompt: "La evaluación final debe…",
+              options: [
+                "ser obligatoriamente un examen escrito.",
+                "considerar los objetivos y criterios establecidos.",
+                "ignorar las evidencias obtenidas durante el proceso.",
+                "centrarse solo en la memorización."
+              ],
+              correct: 1,
+              feedback: "Puede integrar pruebas, proyectos, portafolios, casos y otras evidencias coherentes con los objetivos."
+            }
+          ]
+        },
+        {
+          short: "Clasifica",
+          title: "Clasifica las situaciones",
+          intro: "Lee el caso y reconoce el tipo de evaluación que predomina.",
+          max: 24,
+          category: "aplicacion",
+          points: 4,
+          questions: [
+            {
+              scenario: "Antes de estudiar reacciones químicas, el docente solicita un mapa conceptual para conocer las ideas iniciales del grupo.",
+              options: ["Diagnóstica", "Por procesos", "Por productos", "Final"],
+              correct: 0,
+              feedback: "Ocurre antes de iniciar y explora conocimientos previos: es diagnóstica."
+            },
+            {
+              scenario: "Durante una práctica, la docente observa el procedimiento, registra dificultades y ofrece indicaciones para corregirlas.",
+              options: ["Diagnóstica", "Por procesos", "Por productos", "Final"],
+              correct: 1,
+              feedback: "Se acompaña el desempeño mientras ocurre y se retroalimenta: evaluación por procesos."
+            },
+            {
+              scenario: "Una infografía es valorada con criterios de exactitud científica, organización, creatividad y uso de fuentes.",
+              options: ["Diagnóstica", "Por procesos", "Por productos", "Final"],
+              correct: 2,
+              feedback: "Se valora la calidad de una evidencia elaborada: evaluación por productos."
+            },
+            {
+              scenario: "Al terminar la unidad, se combinan un estudio de caso, el portafolio y una reflexión para determinar el logro alcanzado.",
+              options: ["Diagnóstica", "Por procesos", "Por productos", "Final"],
+              correct: 3,
+              feedback: "Integra evidencias al cierre para determinar el logro: evaluación final."
+            },
+            {
+              scenario: "Al terminar cada clase, los estudiantes responden qué comprendieron y qué duda conservan; el docente adapta la siguiente sesión.",
+              options: ["Diagnóstica", "Por procesos", "Por productos", "Final"],
+              correct: 1,
+              feedback: "La salida rápida informa decisiones durante la enseñanza: evaluación por procesos."
+            },
+            {
+              scenario: "Antes de planificar una secuencia, la profesora aplica preguntas abiertas sobre experiencias e intereses relacionados con el tema.",
+              options: ["Diagnóstica", "Por procesos", "Por productos", "Final"],
+              correct: 0,
+              feedback: "Explora experiencias e intereses para planificar: evaluación diagnóstica."
+            }
+          ]
+        },
+        {
+          short: "Instrumentos",
+          title: "Elige el instrumento",
+          intro: "Relaciona cada necesidad con el instrumento más pertinente.",
+          max: 24,
+          category: "instrumentos",
+          points: 4,
+          questions: [
+            {
+              prompt: "Conocer lo que el grupo sabe antes de empezar una unidad.",
+              options: [
+                "Mapa conceptual inicial",
+                "Rúbrica de producto terminado",
+                "Acta de calificaciones",
+                "Prueba final acumulativa"
+              ],
+              correct: 0,
+              feedback: "El mapa inicial hace visibles las relaciones conceptuales previas."
+            },
+            {
+              prompt: "Observar cómo los equipos siguen un procedimiento experimental.",
+              options: [
+                "Encuesta de intereses",
+                "Lista de cotejo y registro de observación",
+                "Prueba final",
+                "Rúbrica de diseño gráfico"
+              ],
+              correct: 1,
+              feedback: "Una lista de cotejo permite documentar acciones observables durante el desempeño."
+            },
+            {
+              prompt: "Valorar la calidad de un póster científico.",
+              options: [
+                "Registro de asistencia",
+                "Cuestionario diagnóstico",
+                "Rúbrica analítica",
+                "Lluvia de ideas"
+              ],
+              correct: 2,
+              feedback: "La rúbrica explicita criterios y niveles para valorar un producto complejo."
+            },
+            {
+              prompt: "Determinar el logro integrado al concluir un bloque.",
+              options: [
+                "Portafolio final y estudio de caso",
+                "Lista de asistencia",
+                "Pregunta informal de inicio",
+                "Registro anecdótico aislado"
+              ],
+              correct: 0,
+              feedback: "Combinar portafolio y caso aporta evidencias amplias y aplicadas para el cierre."
+            },
+            {
+              prompt: "Detectar una dificultad al finalizar una clase y ajustar la siguiente.",
+              options: [
+                "Ticket de salida",
+                "Examen acumulativo anual",
+                "Certificado final",
+                "Rúbrica del producto final"
+              ],
+              correct: 0,
+              feedback: "El ticket de salida ofrece información breve y oportuna para reorientar."
+            },
+            {
+              prompt: "Reconocer la contribución individual dentro de un producto grupal.",
+              options: [
+                "Solo la nota del producto grupal",
+                "Coevaluación, autoevaluación y evidencia individual",
+                "Únicamente una encuesta inicial",
+                "Registro de asistencia del equipo"
+              ],
+              correct: 1,
+              feedback: "Triangular evidencias permite valorar el aporte individual con mayor justicia."
+            }
+          ]
+        },
+        {
+          short: "Ordena",
+          title: "Construye la ruta evaluativa",
+          intro: "Ordena las acciones desde el inicio hasta el cierre. Usa los botones para mover cada paso.",
+          max: 12,
+          category: "secuencia",
+          points: 12
+        },
+        {
+          short: "Decide",
+          title: "Toma decisiones pedagógicas",
+          intro: "Elige la respuesta docente que aprovecha mejor la información evaluativa.",
+          max: 20,
+          category: "aplicacion",
+          points: 5,
+          questions: [
+            {
+              scenario: "El diagnóstico muestra que la mayoría no domina un concepto necesario para la nueva unidad. ¿Qué debería hacer el docente?",
+              options: [
+                "Continuar sin cambios para cumplir el cronograma.",
+                "Asignar una baja calificación diagnóstica.",
+                "Incorporar una actividad de nivelación y ajustar la secuencia.",
+                "Eliminar el objetivo de aprendizaje."
+              ],
+              correct: 2,
+              feedback: "La información diagnóstica debe generar ajustes y apoyos, no sanciones."
+            },
+            {
+              scenario: "A mitad de un proyecto, varios equipos repiten el mismo error. ¿Cuál es la mejor intervención?",
+              options: [
+                "Esperar hasta la nota final.",
+                "Ofrecer retroalimentación específica y permitir una corrección.",
+                "Darles directamente la respuesta completa.",
+                "Restar puntos sin explicar la razón."
+              ],
+              correct: 1,
+              feedback: "La retroalimentación durante el proceso debe mostrar qué mejorar y permitir actuar sobre ella."
+            },
+            {
+              scenario: "Se evaluará un video científico como producto. ¿Cuándo conviene compartir la rúbrica?",
+              options: [
+                "Después de calificar.",
+                "Solo si alguien la solicita.",
+                "Antes de producir el video y nuevamente durante la revisión.",
+                "Nunca, para evitar que condicionen el producto."
+              ],
+              correct: 2,
+              feedback: "Conocer los criterios desde el inicio orienta el trabajo y favorece la autorregulación."
+            },
+            {
+              scenario: "Para el cierre de la unidad, ¿qué decisión ofrece una valoración más integral?",
+              options: [
+                "Usar una sola pregunta de memoria.",
+                "Combinar un caso aplicado, evidencias del portafolio y reflexión individual.",
+                "Calificar únicamente la presentación visual.",
+                "Promediar la asistencia sin revisar aprendizajes."
+              ],
+              correct: 1,
+              feedback: "La combinación de evidencias mejora la validez y permite observar comprensión, aplicación y reflexión."
+            }
+          ]
+        }
+      ];
+
+      var orderSteps = [
+        "Explorar saberes previos y necesidades.",
+        "Observar el proceso y retroalimentar.",
+        "Valorar la calidad del producto con criterios.",
+        "Integrar evidencias y comunicar el logro final."
+      ];
+
+      function createInitialState() {
+        return {
+          mission: 0,
+          unlocked: 0,
+          completed: [false, false, false, false, false],
+          positions: [0, 0, 0, 0, 0],
+          itemAnswered: {},
+          score: 0,
+          answered: 0,
+          breakdown: {
+            conceptos: 0,
+            aplicacion: 0,
+            instrumentos: 0,
+            secuencia: 0
+          },
+          missionEarned: [0, 0, 0, 0, 0],
+          order: [2, 0, 3, 1],
+          orderSubmitted: false
+        };
+      }
+
+      function escapeHTML(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function updateStatus() {
+        var progress = Math.round((state.answered / totalItems) * 100);
+        scoreNode.textContent = state.score;
+        answeredNode.textContent = state.answered;
+        progressText.textContent = state.answered >= totalItems ? "Evaluación completada" : "Misión " + (state.mission + 1) + " de 5";
+        progressPercent.textContent = progress + "%";
+        progressFill.style.width = progress + "%";
+        progressBar.setAttribute("aria-valuenow", String(progress));
+
+        missionButtons.forEach(function (button, index) {
+          var available = index <= state.unlocked;
+          var selected = index === state.mission;
+          button.disabled = !available;
+          button.setAttribute("aria-pressed", selected ? "true" : "false");
+          button.classList.toggle("btn-primary", selected);
+          if (state.completed[index]) {
+            button.textContent = (index + 1) + " · " + missions[index].short + " ✓";
+          } else {
+            button.textContent = (index + 1) + " · " + missions[index].short;
+          }
+        });
+      }
+
+      function render() {
+        updateStatus();
+        if (state.completed.every(Boolean)) {
+          renderReport();
+          return;
+        }
+        if (state.completed[state.mission]) {
+          renderMissionSummary(state.mission);
+          return;
+        }
+        if (state.mission === 3) {
+          renderOrderMission();
+          return;
+        }
+        renderQuestionMission();
+      }
+
+      function stageHeader(mission, counter) {
+        return (
+          '<div class="ev-stage-head">' +
+            '<div><p class="ev-kicker">Misión ' + (state.mission + 1) + ' · ' + mission.max + ' puntos</p>' +
+            '<h3 id="ev-current-title">' + escapeHTML(mission.title) + '</h3>' +
+            '<p>' + escapeHTML(mission.intro) + '</p></div>' +
+            '<span class="viz-badge ev-counter">' + escapeHTML(counter) + '</span>' +
+          '</div>'
+        );
+      }
+
+      function renderQuestionMission() {
+        var mission = missions[state.mission];
+        var index = state.positions[state.mission];
+        var item = mission.questions[index];
+        var prompt = item.scenario || item.prompt;
+
+        stage.innerHTML =
+          stageHeader(mission, (index + 1) + " de " + mission.questions.length) +
+          (item.scenario
+            ? '<div class="ev-scenario"><p>' + escapeHTML(prompt) + '</p></div><p class="ev-prompt">¿Cuál opción es la más adecuada?</p>'
+            : '<p class="ev-prompt">' + escapeHTML(prompt) + '</p>') +
+          '<div class="ev-options" id="ev-options"></div>' +
+          '<div class="ev-feedback" id="ev-feedback" aria-live="polite">Selecciona una respuesta para recibir retroalimentación.</div>' +
+          '<div class="ev-actions"><button class="btn btn-primary" id="ev-next" type="button" disabled>' +
+            (index === mission.questions.length - 1 ? "Ver resultado de la misión" : "Siguiente pregunta") +
+          '</button></div>';
+
+        var optionsNode = stage.querySelector("#ev-options");
+        item.options.forEach(function (option, optionIndex) {
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "btn btn-block";
+          button.textContent = option;
+          button.setAttribute("aria-pressed", "false");
+          button.addEventListener("click", function () {
+            answerQuestion(optionIndex);
+          });
+          optionsNode.appendChild(button);
+        });
+
+        stage.querySelector("#ev-next").addEventListener("click", function () {
+          if (index === mission.questions.length - 1) {
+            completeMission(state.mission);
+          } else {
+            state.positions[state.mission] += 1;
+            render();
+          }
+        });
+      }
+
+      function answerQuestion(selectedIndex) {
+        var missionIndex = state.mission;
+        var mission = missions[missionIndex];
+        var itemIndex = state.positions[missionIndex];
+        var key = missionIndex + ":" + itemIndex;
+        if (state.itemAnswered[key]) return;
+
+        var item = mission.questions[itemIndex];
+        var correct = selectedIndex === item.correct;
+        var optionButtons = Array.prototype.slice.call(stage.querySelectorAll("#ev-options .btn"));
+        var feedback = stage.querySelector("#ev-feedback");
+
+        state.itemAnswered[key] = true;
+        state.answered += 1;
+
+        optionButtons.forEach(function (button, index) {
+          button.disabled = true;
+          if (index === selectedIndex) {
+            button.setAttribute("aria-pressed", "true");
+            button.textContent += " — Tu elección";
+          }
+          if (index === item.correct) {
+            button.textContent += " ✓";
+          }
+        });
+
+        if (correct) {
+          state.score += mission.points;
+          state.breakdown[mission.category] += mission.points;
+          state.missionEarned[missionIndex] += mission.points;
+          feedback.setAttribute("data-kind", "correct");
+          feedback.innerHTML = "<strong>¡Correcto!</strong> " + escapeHTML(item.feedback);
+        } else {
+          feedback.setAttribute("data-kind", "review");
+          feedback.innerHTML = "<strong>Revisa esta idea.</strong> " + escapeHTML(item.feedback);
+        }
+
+        stage.querySelector("#ev-next").disabled = false;
+        updateStatus();
+      }
+
+      function renderOrderMission() {
+        var mission = missions[3];
+        var listHTML = state.order.map(function (stepIndex, position) {
+          return (
+            '<li class="ev-order-row">' +
+              '<span class="ev-order-index">' + (position + 1) + '</span>' +
+              '<span>' + escapeHTML(orderSteps[stepIndex]) + '</span>' +
+              '<span class="ev-order-controls">' +
+                '<button class="btn btn-ghost" type="button" data-move="up" data-position="' + position + '" aria-label="Subir este paso"' + (position === 0 ? " disabled" : "") + '>↑ Subir</button>' +
+                '<button class="btn btn-ghost" type="button" data-move="down" data-position="' + position + '" aria-label="Bajar este paso"' + (position === state.order.length - 1 ? " disabled" : "") + '>↓ Bajar</button>' +
+              '</span>' +
+            '</li>'
+          );
+        }).join("");
+
+        stage.innerHTML =
+          stageHeader(mission, "1 reto") +
+          '<ol class="ev-order-list" id="ev-order-list">' + listHTML + '</ol>' +
+          '<div class="ev-feedback" id="ev-feedback" aria-live="polite">Organiza los cuatro pasos y después comprueba tu secuencia.</div>' +
+          '<div class="ev-actions"><button class="btn btn-primary" id="ev-check-order" type="button">Comprobar secuencia</button></div>';
+
+        Array.prototype.slice.call(stage.querySelectorAll("[data-move]")).forEach(function (button) {
+          button.addEventListener("click", function () {
+            var position = Number(button.getAttribute("data-position"));
+            var direction = button.getAttribute("data-move");
+            moveOrderItem(position, direction);
+          });
+        });
+
+        stage.querySelector("#ev-check-order").addEventListener("click", checkOrder);
+      }
+
+      function moveOrderItem(position, direction) {
+        var target = direction === "up" ? position - 1 : position + 1;
+        if (target < 0 || target >= state.order.length || state.orderSubmitted) return;
+        var temp = state.order[position];
+        state.order[position] = state.order[target];
+        state.order[target] = temp;
+        renderOrderMission();
+      }
+
+      function checkOrder() {
+        if (state.orderSubmitted) return;
+        state.orderSubmitted = true;
+        state.answered += 1;
+
+        var correctPositions = state.order.reduce(function (total, stepIndex, position) {
+          return total + (stepIndex === position ? 1 : 0);
+        }, 0);
+        var earned = correctPositions * 3;
+        state.score += earned;
+        state.breakdown.secuencia += earned;
+        state.missionEarned[3] = earned;
+
+        var feedback = stage.querySelector("#ev-feedback");
+        feedback.setAttribute("data-kind", correctPositions === 4 ? "correct" : "review");
+        feedback.innerHTML =
+          (correctPositions === 4
+            ? "<strong>¡Secuencia perfecta!</strong> "
+            : "<strong>Acertaste " + correctPositions + " de 4 posiciones.</strong> ") +
+          "La ruta adecuada es: explorar saberes previos → observar y retroalimentar → valorar el producto → integrar evidencias y comunicar el logro.";
+
+        Array.prototype.slice.call(stage.querySelectorAll("[data-move]")).forEach(function (button) {
+          button.disabled = true;
+        });
+
+        var actionArea = stage.querySelector(".ev-actions");
+        actionArea.innerHTML = '<button class="btn btn-primary" id="ev-finish-order" type="button">Ver resultado de la misión</button>';
+        stage.querySelector("#ev-finish-order").addEventListener("click", function () {
+          completeMission(3);
+        });
+        updateStatus();
+      }
+
+      function completeMission(index) {
+        state.completed[index] = true;
+        state.unlocked = Math.min(4, Math.max(state.unlocked, index + 1));
+        renderMissionSummary(index);
+        updateStatus();
+      }
+
+      function renderMissionSummary(index) {
+        var mission = missions[index];
+        var earned = state.missionEarned[index];
+        var nextLabel = index === 4 ? "Ver informe final" : "Continuar a la misión " + (index + 2);
+        var message = earned >= mission.max * .8
+          ? "Lograste un dominio sólido en este reto."
+          : earned >= mission.max * .5
+            ? "Buen avance. La retroalimentación te ayudará a consolidar las diferencias."
+            : "Conviene revisar este componente y volver a intentarlo al finalizar.";
+
+        stage.innerHTML =
+          '<div class="ev-mission-summary">' +
+            '<p class="ev-kicker">Misión completada</p>' +
+            '<h3 id="ev-current-title">' + escapeHTML(mission.title) + '</h3>' +
+            '<p class="ev-big-score">' + earned + " de " + mission.max + " puntos" + '</p>' +
+            '<p>' + escapeHTML(message) + '</p>' +
+            '<div class="ev-actions"><button class="btn btn-primary" id="ev-continue" type="button">' + escapeHTML(nextLabel) + '</button></div>' +
+          '</div>';
+
+        stage.querySelector("#ev-continue").addEventListener("click", function () {
+          if (index === 4) {
+            renderReport();
+          } else {
+            state.mission = index + 1;
+            render();
+          }
+        });
+      }
+
+      function renderReport() {
+        state.mission = 4;
+        updateStatus();
+
+        var level;
+        var levelCopy;
+        if (state.score >= 90) {
+          level = "Evaluador estratégico";
+          levelCopy = "Distingues los tipos de evaluación y tomas decisiones pedagógicas coherentes.";
+        } else if (state.score >= 70) {
+          level = "Logro esperado";
+          levelCopy = "Comprendes los principios esenciales y puedes aplicarlos en la mayoría de situaciones.";
+        } else if (state.score >= 50) {
+          level = "En desarrollo";
+          levelCopy = "Reconoces varias ideas clave, pero necesitas fortalecer algunas decisiones de aplicación.";
+        } else {
+          level = "Requiere refuerzo";
+          levelCopy = "Revisa las diferencias entre propósito, momento, evidencia e instrumento.";
+        }
+
+        var categories = [
+          { key: "conceptos", label: "Comprensión conceptual", max: 20 },
+          { key: "aplicacion", label: "Aplicación en casos", max: 44 },
+          { key: "instrumentos", label: "Selección de instrumentos", max: 24 },
+          { key: "secuencia", label: "Secuencia evaluativa", max: 12 }
+        ];
+
+        var breakdownHTML = categories.map(function (category) {
+          var value = state.breakdown[category.key];
+          var percent = Math.round((value / category.max) * 100);
+          return (
+            '<div class="ev-breakdown-row">' +
+              '<span>' + escapeHTML(category.label) + '</span>' +
+              '<span class="ev-mini-track" aria-hidden="true"><span class="ev-mini-fill" style="width:' + percent + '%"></span></span>' +
+              '<strong>' + value + "/" + category.max + '</strong>' +
+            '</div>'
+          );
+        }).join("");
+
+        var recommendations = [];
+        if (state.breakdown.conceptos < 14) {
+          recommendations.push("Repasa la finalidad y el momento de cada tipo de evaluación.");
+        }
+        if (state.breakdown.aplicacion < 31) {
+          recommendations.push("Practica con casos de aula y pregúntate qué decisión permite tomar cada evidencia.");
+        }
+        if (state.breakdown.instrumentos < 17) {
+          recommendations.push("Relaciona el instrumento con aquello que necesitas observar, no solo con el momento.");
+        }
+        if (state.breakdown.secuencia < 9) {
+          recommendations.push("Recuerda la ruta: diagnosticar, acompañar, valorar productos e integrar resultados.");
+        }
+        if (!recommendations.length) {
+          recommendations.push("Mantén la evaluación alineada con objetivos, criterios y oportunidades de mejora.");
+          recommendations.push("Combina evidencias para valorar el aprendizaje de manera más justa e integral.");
+        }
+
+        stage.innerHTML =
+          '<div class="ev-report">' +
+            '<div class="ev-report-hero">' +
+              '<div class="ev-score-ring" style="--ev-score:' + state.score + '" role="img" aria-label="Puntaje final: ' + state.score + ' de 100">' +
+                '<div class="ev-score-ring-inner">' + state.score + '<br>de 100</div>' +
+              '</div>' +
+              '<div><p class="ev-kicker">Informe formativo final</p><h3 id="ev-current-title">' + escapeHTML(level) + '</h3><p class="ev-report-copy">' + escapeHTML(levelCopy) + '</p></div>' +
+            '</div>' +
+            '<div><h3>Desempeño por dimensión</h3><div class="ev-breakdown">' + breakdownHTML + '</div></div>' +
+            '<div><h3>Siguientes pasos</h3><ul class="ev-recommendations">' + recommendations.map(function (item) { return "<li>" + escapeHTML(item) + "</li>"; }).join("") + '</ul></div>' +
+            '<div class="ev-reflection">' +
+              '<div><label class="form-label" for="ev-confidence">¿Qué tan seguro te sientes?</label><select class="form-select" id="ev-confidence"><option>Muy seguro</option><option selected>Algo seguro</option><option>Necesito repasar</option></select></div>' +
+              '<div><label class="form-label" for="ev-reflection-text">Una decisión que aplicaré en mi práctica docente</label><textarea class="form-control" id="ev-reflection-text" rows="3" placeholder="Escribe una idea concreta…"></textarea></div>' +
+            '</div>' +
+            '<div class="ev-actions"><button class="btn" id="ev-restart" type="button">Reiniciar evaluación</button><button class="btn btn-primary" id="ev-print" type="button">Imprimir resultado</button></div>' +
+          '</div>';
+
+        root.querySelector("#ev-progress-text").textContent = "Evaluación completada";
+        root.querySelector("#ev-progress-percent").textContent = "100%";
+        progressFill.style.width = "100%";
+        progressBar.setAttribute("aria-valuenow", "100");
+
+        stage.querySelector("#ev-restart").addEventListener("click", function () {
+          state = createInitialState();
+          render();
+        });
+        stage.querySelector("#ev-print").addEventListener("click", function () {
+          window.print();
+        });
+      }
+
+      missionButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          var index = Number(button.getAttribute("data-mission"));
+          if (index > state.unlocked) return;
+          state.mission = index;
+          render();
+        });
+      });
+
+      render();
+    })();
+  </script>
+</section>
+
+<script id="codex-visualization-floating-ui-core" src="https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js"></script>
+<script id="codex-visualization-floating-ui-dom" src="https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js"></script>
+<script id="codex-visualization-lucide" async src="https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js"></script>
+<script id="codex-visualization-tooltip">/* oxlint-disable typescript/no-unsafe-argument, typescript/no-unsafe-call, typescript/no-unsafe-return */
+// Runs inside the visualization sandbox, not the host webview.
+(() => {
+  if (window.FloatingUIDOM == null) {
+    return;
+  }
+  const { autoUpdate, computePosition, flip, offset, shift, size } =
+    window.FloatingUIDOM;
+  const tooltipPlacements = new Set(["top", "right", "bottom", "left"]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+
+  const getTrigger = (target) =>
+    target?.nodeType === Node.ELEMENT_NODE
+      ? target.closest("[data-tooltip]")
+      : null;
+  const containsTarget = (trigger, target) =>
+    target?.nodeType != null && trigger.contains(target);
+  const getContent = (trigger) =>
+    trigger.getAttribute("data-tooltip")?.trim() ?? "";
+  const getPlacement = (trigger) => {
+    const placement = trigger.getAttribute("data-tooltip-placement");
+    return tooltipPlacements.has(placement) ? placement : "top";
+  };
+  const getTooltip = () => {
+    if (tooltip == null) {
+      tooltip = document.createElement("div");
+      tooltip.id = tooltipId;
+      tooltip.className = "tooltip";
+      tooltip.setAttribute("role", "tooltip");
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) => {
+    const ids = new Set(
+      (trigger.getAttribute("aria-describedby") ?? "")
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute("aria-describedby");
+    } else {
+      trigger.setAttribute("aria-describedby", [...ids].join(" "));
+    }
+  };
+  const clearOpenTimeout = () => {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) => {
+    clearOpenTimeout();
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating) => {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              "--tooltip-available-width",
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              "--tooltip-available-height",
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: "fixed",
+    })
+      .then(({ x, y }) => {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = "visible";
+      })
+      .catch(() => {
+        if (activeTrigger === trigger && request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) => {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = "hidden";
+    floating.style.transform = "translate(0, 0)";
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    autoUpdateCleanup = autoUpdate(trigger, floating, () => {
+      updatePosition(trigger, floating);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) => {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() < skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() => {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) => {
+    if (event.pointerType === "touch") {
+      return;
+    }
+    const trigger = getTrigger(event.target);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handleLeave = (event) => {
+    const trigger = getTrigger(event.target);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) => {
+    const trigger = getTrigger(event.target);
+    if (trigger?.matches(":focus-visible")) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape") {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) => {
+    const trigger = getTrigger(event.target);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const destroy = () => {
+    closeTooltip(false);
+    document.removeEventListener("pointerover", handlePointerOpen);
+    document.removeEventListener("pointerout", handleLeave);
+    document.removeEventListener("focusin", handleFocusIn);
+    document.removeEventListener("focusout", handleLeave);
+    document.removeEventListener("keydown", handleKeyDown);
+    document.removeEventListener("contextmenu", handleContextMenu);
+    tooltip = null;
+  };
+
+  document.addEventListener("pointerover", handlePointerOpen);
+  document.addEventListener("pointerout", handleLeave);
+  document.addEventListener("focusin", handleFocusIn);
+  document.addEventListener("focusout", handleLeave);
+  document.addEventListener("keydown", handleKeyDown);
+  document.addEventListener("contextmenu", handleContextMenu);
+  window.addEventListener("pagehide", destroy, { once: true });
+})();
+</script>
+<script id="codex-visualization-lucide-initialization">(() => {
+  const initialize = () => {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById("codex-visualization-lucide")
+    ?.addEventListener("load", initialize, { once: true });
+})();
+</script>
+</body>
+</html>
